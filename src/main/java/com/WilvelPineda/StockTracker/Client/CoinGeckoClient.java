@@ -54,6 +54,8 @@ public class CoinGeckoClient {
                         Map.class
                 );
 
+        System.out.println(response.body());
+
 
         Map<String, Object> crypto = result.get(marketId);
 
