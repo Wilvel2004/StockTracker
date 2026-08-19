@@ -7,8 +7,7 @@ public record MarketAssetResponse(
         String symbol,
         String name,
         AssetType type,
-        double currentPrice,
-        double changePercent
+        Double currentPrice,
+        Double changePercent
 ) {
-
 }

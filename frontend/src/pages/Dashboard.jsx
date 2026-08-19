@@ -13,6 +13,8 @@ function Dashboard() {
     const [toastMessage, setToastMessage] = useState("");
     const [toastTimer, setToastTimer] = useState(null);
 
+    // Carga completa: pide precios a CoinGecko/Finnhub.
+    // Solo debe usarse cuando el usuario pulsa "Actualizar precios".
     const loadAssets = useCallback(async () => {
         try {
             setLoading(true);
@@ -28,6 +30,9 @@ function Dashboard() {
         }
     }, []);
 
+    // Carga "ligera": solo trae la lista de activos (GET /assets),
+    // sin volver a pedir precios a CoinGecko/Finnhub.
+    // Se usa al añadir/eliminar activos.
     const loadAssetsLight = useCallback(async () => {
         try {
             setError("");
@@ -37,6 +42,8 @@ function Dashboard() {
             setAssets(prevAssets =>
                 response.data.map(newAsset => {
                     const existing = prevAssets.find(a => a.id === newAsset.id);
+                    // Si el activo ya existía, conservamos su precio/variación actuales.
+                    // Si es nuevo, no tendrá precio hasta el próximo "Actualizar precios".
                     return existing ? { ...existing, ...newAsset } : newAsset;
                 })
             );
@@ -62,6 +69,15 @@ function Dashboard() {
         [assets]
     );
 
+    function extractErrorMessage(error) {
+
+        return (
+            error.response?.data?.message ||
+            error.response?.data?.error ||
+            "Ha ocurrido un error inesperado."
+        );
+    }
+
     async function handleDelete(id) {
 
         const confirmed = window.confirm(
@@ -81,6 +97,8 @@ function Dashboard() {
         } catch (error) {
 
             console.error(error);
+
+            showToastMessage(`❌ ${extractErrorMessage(error)}`);
 
         }
 
@@ -257,6 +275,9 @@ function Dashboard() {
             <section className="dashboard-toolbar">
                 <AssetSearch
                     onAssetAdded={loadAssetsLight}
+                    onError={(error) =>
+                        showToastMessage(`❌ ${extractErrorMessage(error)}`)
+                    }
                 />
             </section>
 
@@ -314,6 +335,10 @@ function Dashboard() {
                         onClose={() => setShowModal(false)}
 
                         onAssetCreated={loadAssetsLight}
+
+                        onError={(error) =>
+                            showToastMessage(`❌ ${extractErrorMessage(error)}`)
+                        }
 
                     />
 

@@ -42,7 +42,7 @@ public class StockPriceProvider implements PriceProvider {
                 asset.getName(),
                 asset.getType(),
                 quote.currentPrice(),
-                quote.changePercent()
+                quote.changePercent() != null ? quote.changePercent() : 0.0
         );
     }
 }

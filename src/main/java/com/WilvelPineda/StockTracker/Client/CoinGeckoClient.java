@@ -48,24 +48,68 @@ public class CoinGeckoClient {
                 );
 
 
-        Map<String, Map<String, Object>> result =
+        System.out.println(response.body());
+
+
+        // CoinGecko responde 429 cuando se excede el rate limit.
+        // Hay que detectarlo ANTES de intentar interpretar el body como precios,
+        // porque en ese caso el body no contiene el marketId sino un objeto "status".
+        if (response.statusCode() == 429) {
+
+            throw new IllegalStateException(
+                    "CoinGecko rate limit exceeded. Inténtalo de nuevo en unos minutos."
+            );
+        }
+
+        if (response.statusCode() != 200) {
+
+            throw new IllegalStateException(
+                    "CoinGecko request failed with status "
+                            + response.statusCode()
+                            + " for: " + marketId
+            );
+        }
+
+
+        Map<String, Object> result =
                 objectMapper.readValue(
                         response.body(),
                         Map.class
                 );
 
-        System.out.println(response.body());
+
+        // Defensa extra: si por lo que sea CoinGecko devuelve 200 pero con
+        // un cuerpo de error (por ejemplo, otros tipos de error de la API),
+        // lo detectamos aquí en vez de confundirlo con "cripto no encontrada".
+        if (result.containsKey("status")) {
+
+            Object statusObj = result.get("status");
+
+            if (statusObj instanceof Map) {
+
+                Map<String, Object> status = (Map<String, Object>) statusObj;
+                Object errorCode = status.get("error_code");
+                Object errorMessage = status.get("error_message");
+
+                throw new IllegalStateException(
+                        "CoinGecko API error"
+                                + (errorCode != null ? " (" + errorCode + ")" : "")
+                                + (errorMessage != null ? ": " + errorMessage : "")
+                );
+            }
+        }
 
 
-        Map<String, Object> crypto = result.get(marketId);
+        Object cryptoObj = result.get(marketId);
 
-
-        if (crypto == null) {
+        if (!(cryptoObj instanceof Map)) {
 
             throw new IllegalArgumentException(
                     "Crypto not found in CoinGecko: " + marketId
             );
         }
+
+        Map<String, Object> crypto = (Map<String, Object>) cryptoObj;
 
 
         Object price = crypto.get("usd");

@@ -7,6 +7,8 @@ import com.WilvelPineda.StockTracker.Entity.Asset;
 import com.WilvelPineda.StockTracker.Entity.AssetCatalog;
 import com.WilvelPineda.StockTracker.repository.AssetCatalogRepository;
 import com.WilvelPineda.StockTracker.repository.AssetRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -15,6 +17,8 @@ import java.util.List;
 
 @Service
 public class AssetService {
+
+    private static final Logger log = LoggerFactory.getLogger(AssetService.class);
 
     private final AssetRepository assetRepository;
     private final MarketService marketService;
@@ -94,8 +98,7 @@ public class AssetService {
     }
 
 
-    public List<MarketAssetResponse> getMarketAssets()
-            throws IOException, InterruptedException {
+    public List<MarketAssetResponse> getMarketAssets() {
 
         List<Asset> assets = assetRepository.findAll();
 
@@ -103,9 +106,34 @@ public class AssetService {
 
         for (Asset asset : assets) {
 
-            responses.add(
-                    marketService.getMarketData(asset)
-            );
+            try {
+
+                responses.add(
+                        marketService.getMarketData(asset)
+                );
+
+            } catch (Exception e) {
+
+                // Si un activo falla (rate limit, símbolo no disponible, etc.)
+                // no debe tumbar toda la respuesta. Se devuelve sin precio
+                // para que el resto de activos sí se actualicen con normalidad.
+                log.warn(
+                        "No se pudo obtener el precio de {}: {}",
+                        asset.getSymbol(),
+                        e.getMessage()
+                );
+
+                responses.add(
+                        new MarketAssetResponse(
+                                asset.getId(),
+                                asset.getSymbol(),
+                                asset.getName(),
+                                asset.getType(),
+                                null,
+                                null
+                        )
+                );
+            }
         }
 
         return responses;
