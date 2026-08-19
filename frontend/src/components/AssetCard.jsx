@@ -2,13 +2,17 @@ import "./AssetCard.css";
 
 function AssetCard({ asset, onDelete }) {
 
-    const formattedPrice = Number(asset.currentPrice).toLocaleString("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
+    const hasPrice = asset.currentPrice !== undefined && asset.currentPrice !== null;
+
+    const formattedPrice = hasPrice
+        ? Number(asset.currentPrice).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })
+        : null;
 
 
-    const change = Number(asset.changePercent);
+    const change = Number(asset.changePercent ?? 0);
 
     const formattedChange = Math.abs(change).toFixed(2);
 
@@ -55,25 +59,37 @@ function AssetCard({ asset, onDelete }) {
                     Current price
                 </span>
 
-                <div className="price-row">
+                {hasPrice ? (
 
-                    <strong className="asset-price">
-                        ${formattedPrice}
-                    </strong>
+                    <div className="price-row">
 
-                    <div className={`asset-change ${changeClass}`}>
-                        <span>
-                            {changeIcon}
-                        </span>
+                        <strong className="asset-price">
+                            ${formattedPrice}
+                        </strong>
 
-                        <span>
-                            {change > 0 && "+"}
-                            {change < 0 && "-"}
-                            {formattedChange}%
+                        <div className={`asset-change ${changeClass}`}>
+                            <span>
+                                {changeIcon}
+                            </span>
+
+                            <span>
+                                {change > 0 && "+"}
+                                {change < 0 && "-"}
+                                {formattedChange}%
+                            </span>
+                        </div>
+
+                    </div>
+
+                ) : (
+
+                    <div className="price-row">
+                        <span className="asset-pending">
+                            Pulsa "Actualizar precios"
                         </span>
                     </div>
 
-                </div>
+                )}
 
                 <button
                     className="delete-btn"

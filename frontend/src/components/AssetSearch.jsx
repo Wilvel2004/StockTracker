@@ -4,7 +4,7 @@ import { searchAssets } from "../api/catalogApi";
 import { createAsset } from "../api/assetApi";
 import "./AssetSearch.css";
 
-function AssetSearch({ onAssetAdded }) {
+function AssetSearch({ onAssetAdded, onError }) {
 
     const [query, setQuery] = useState("");
     const [results, setResults] = useState([]);
@@ -28,6 +28,10 @@ function AssetSearch({ onAssetAdded }) {
 
             console.error(error);
 
+            if (onError) {
+                onError(error);
+            }
+
         }
 
     };
@@ -46,6 +50,10 @@ function AssetSearch({ onAssetAdded }) {
         } catch (error) {
 
             console.error(error);
+
+            if (onError) {
+                onError(error);
+            }
 
         }
 

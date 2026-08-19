@@ -21,7 +21,7 @@ public record QuoteResponse(@JsonProperty("c")
                             long timestamp,
 
                             @JsonProperty("dp")
-                            double changePercent
+                            Double changePercent
 ) {
 
 }

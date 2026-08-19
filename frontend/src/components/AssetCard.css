@@ -129,3 +129,9 @@
 .asset-change.neutral {
     color: #6b7280;
 }
+
+.asset-pending {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 0.9rem;
+}
